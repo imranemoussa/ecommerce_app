@@ -1,0 +1,129 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50">
+  <div class="container mx-auto px-6 py-8">
+    <!-- Breadcrumb -->
+    <nav class="mb-6">
+      <ol class="flex items-center space-x-2 text-sm">
+        <li><a href="<%= admin_products_path %>" class="text-indigo-600 hover:text-indigo-800">Produits</a></li>
+        <li class="text-gray-400">/</li>
+        <li class="text-gray-600"><%= truncate(@product.name, length: 30) %></li>
+      </ol>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Product Images -->
+      <div class="lg:col-span-2">
+        <div class="bg-white rounded-2xl shadow-xl p-6 mb-8">
+          <h2 class="text-2xl font-bold text-gray-800 mb-6">Images du produit</h2>
+          <% if @product.images.attached? %>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <% @product.images.each do |image| %>
+                <div class="aspect-square bg-gray-100 rounded-xl overflow-hidden">
+                  <%= image_tag image, class: "w-full h-full object-cover hover:scale-105 transition-transform duration-300" %>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl flex items-center justify-center">
+              <div class="text-center">
+                <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                <p class="text-gray-500">Aucune image</p>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Product Info -->
+      <div class="space-y-6">
+        <!-- Main Info Card -->
+        <div class="bg-white rounded-2xl shadow-xl p-6">
+          <div class="flex items-start justify-between mb-6">
+            <h1 class="text-3xl font-bold text-gray-800"><%= @product.name %></h1>
+            <div class="flex space-x-2">
+              <a href="<%= edit_admin_product_path(@product) %>" 
+                 class="p-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+              </a>
+              <a href="<%= admin_products_path %>" 
+                 class="p-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex items-center space-x-4">
+              <span class="text-3xl font-bold text-indigo-600">
+                <%= number_to_currency(@product.price || 0, unit: '€', separator: ',', delimiter: ' ') %>
+              </span>
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+                           <%= @product.active? ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' %>">
+                <%= @product.active? ? 'Actif' : 'Inactif' %>
+              </span>
+              <% if @product.featured? %>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800">
+                  <svg class="w-4 h-4 mr-1 fill-current" viewBox="0 0 24 24">
+                    <path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+                  </svg>
+                  Vedette
+                </span>
+              <% end %>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 pt-4 border-t border-gray-200">
+              <div>
+                <p class="text-sm text-gray-500">Catégorie</p>
+                <p class="font-medium"><%= @product.category&.name || 'Sans catégorie' %></p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-500">Stock</p>
+                <p class="font-medium"><%= @product.stock_quantity || 0 %> unités</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-500">SKU</p>
+                <p class="font-medium font-mono"><%= @product.sku || 'N/A' %></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Description Card -->
+        <% if @product.description.present? %>
+          <div class="bg-white rounded-2xl shadow-xl p-6">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Description</h3>
+            <div class="prose prose-sm max-w-none text-gray-600">
+              <%= simple_format(@product.description) %>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- SEO Card -->
+        <% if @product.meta_title.present? || @product.meta_description.present? %>
+          <div class="bg-white rounded-2xl shadow-xl p-6">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Métadonnées SEO</h3>
+            <div class="space-y-3">
+              <% if @product.meta_title.present? %>
+                <div>
+                  <p class="text-sm text-gray-500">Titre SEO</p>
+                  <p class="font-medium"><%= @product.meta_title %></p>
+                </div>
+              <% end %>
+              <% if @product.meta_description.present? %>
+                <div>
+                  <p class="text-sm text-gray-500">Description SEO</p>
+                  <p class="text-gray-600"><%= @product.meta_description %></p>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

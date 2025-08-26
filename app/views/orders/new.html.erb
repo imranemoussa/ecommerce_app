@@ -1,0 +1,184 @@
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Finaliser ma commande</h1>
+    <p class="text-gray-600 mt-2">Vérifiez votre commande et renseignez vos informations de livraison</p>
+  </div>
+
+  <%= form_with model: @order, local: true, class: "space-y-8" do |f| %>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Order Form -->
+      <div class="lg:col-span-2 space-y-6">
+        <!-- Cart Summary -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+          <h2 class="text-xl font-semibold text-gray-900 mb-6">
+          <h2 class="text-xl font-semibold text-gray-900 mb-6">Votre commande</h2>
+          
+          <div class="space-y-4">
+            <% @cart.cart_items.each do |item| %>
+              <div class="flex items-center space-x-4 p-4 border border-gray-100 rounded-lg">
+                <div class="flex-shrink-0">
+                  <% if item.product.main_image.present? %>
+                    <%= image_tag item.product.main_image.variant(resize_to_fill: [60, 60]), 
+                        class: "w-15 h-15 object-cover rounded-lg",
+                        alt: item.product.name %>
+                  <% else %>
+                    <div class="w-15 h-15 bg-gray-200 rounded-lg flex items-center justify-center">
+                      <i class="fas fa-image text-gray-400"></i>
+                    </div>
+                  <% end %>
+                </div>
+                
+                <div class="flex-1 min-w-0">
+                  <h3 class="text-lg font-medium text-gray-900"><%= item.product.name %></h3>
+                  <p class="text-sm text-gray-600"><%= item.product.category.name %></p>
+                  <p class="text-sm text-gray-600">Quantité: <%= item.quantity %></p>
+                </div>
+                
+                <div class="text-right">
+                  <p class="text-lg font-semibold text-gray-900"><%= item.product.formatted_price %></p>
+                  <p class="text-sm text-gray-600">× <%= item.quantity %></p>
+                  <p class="text-lg font-bold text-blue-600"><%= item.formatted_total_price %></p>
+                </div>
+              </div>
+            <% end %>
+          </div>
+          
+          <!-- Cart Total -->
+          <div class="border-t border-gray-200 pt-4 mt-6">
+            <div class="flex justify-between items-center">
+              <span class="text-xl font-semibold text-gray-900">Total</span>
+              <span class="text-2xl font-bold text-blue-600"><%= @cart.formatted_total_price %></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delivery Information -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+          <h2 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
+            <i class="fas fa-map-marker-alt mr-2 text-red-500"></i>
+            Informations de livraison
+          </h2>
+          
+          <div class="space-y-6">
+            <div>
+              <%= f.label :delivery_address, "Adresse de livraison", class: "block text-sm font-medium text-gray-700 mb-2" %>
+              <%= f.text_area :delivery_address, 
+                  class: "w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-200",
+                  placeholder: "Entrez votre adresse complète de livraison",
+                  rows: 4 %>
+              <% if @order.errors[:delivery_address].any? %>
+                <p class="text-red-600 text-sm mt-1">
+                  <i class="fas fa-exclamation-circle mr-1"></i>
+                  <%= @order.errors[:delivery_address].first %>
+                </p>
+              <% end %>
+            </div>
+            
+            <div>
+              <%= f.label :phone, "Numéro de téléphone", class: "block text-sm font-medium text-gray-700 mb-2" %>
+              <%= f.telephone_field :phone, 
+                  class: "w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-200",
+                  placeholder: "Ex: +227 20 XX XX XX" %>
+              <% if @order.errors[:phone].any? %>
+                <p class="text-red-600 text-sm mt-1">
+                  <i class="fas fa-exclamation-circle mr-1"></i>
+                  <%= @order.errors[:phone].first %>
+                </p>
+              <% end %>
+            </div>
+            
+            <div>
+              <%= f.label :notes, "Notes (optionnel)", class: "block text-sm font-medium text-gray-700 mb-2" %>
+              <%= f.text_area :notes, 
+                  class: "w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-200",
+                  placeholder: "Instructions spéciales pour la livraison...",
+                  rows: 3 %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Information -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+          <h2 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
+            <i class="fas fa-credit-card mr-2 text-green-500"></i>
+            Mode de paiement
+          </h2>
+          
+          <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+            <div class="flex items-center">
+              <div class="flex-shrink-0">
+                <i class="fas fa-money-bill-wave text-green-600 text-2xl"></i>
+              </div>
+              <div class="ml-3">
+                <h3 class="text-lg font-medium text-green-800">Paiement à la livraison</h3>
+                <p class="text-green-700 text-sm">
+                  Vous paierez en espèces lors de la réception de votre commande.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Summary Sidebar -->
+      <div class="space-y-6">
+        <!-- Order Summary -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 sticky top-8">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Récapitulatif</h3>
+          
+          <div class="space-y-3">
+            <div class="flex justify-between">
+              <span class="text-gray-600">Articles (<%= @cart.total_items %>)</span>
+              <span class="font-medium"><%= @cart.formatted_total_price %></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Livraison</span>
+              <span class="font-medium text-green-600">Gratuite</span>
+            </div>
+            <div class="border-t border-gray-200 pt-3">
+              <div class="flex justify-between">
+                <span class="text-lg font-semibold">Total</span>
+                <span class="text-lg font-bold text-gray-900"><%= @cart.formatted_total_price %></span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Submit Button -->
+          <div class="mt-6 space-y-3">
+            <%= f.submit "Passer la commande", 
+                class: "w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold py-3 px-6 rounded-lg hover:shadow-lg transform hover:scale-105 transition-all duration-200 flex items-center justify-center" %>
+            
+            <%= link_to cart_path, 
+                class: "w-full text-center py-3 px-6 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors duration-200 flex items-center justify-center" do %>
+              <i class="fas fa-arrow-left mr-2"></i>
+              Retour au panier
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Security Info -->
+        <div class="bg-blue-50 rounded-xl p-6">
+          <h4 class="text-lg font-semibold text-blue-900 mb-3 flex items-center">
+            <i class="fas fa-shield-alt mr-2"></i>
+            Commande sécurisée
+          </h4>
+          <div class="space-y-2 text-sm text-blue-800">
+            <div class="flex items-center">
+              <i class="fas fa-check-circle mr-2 text-blue-600"></i>
+              <span>Paiement sécurisé à la livraison</span>
+            </div>
+            <div class="flex items-center">
+              <i class="fas fa-truck mr-2 text-blue-600"></i>
+              <span>Livraison gratuite</span>
+            </div>
+            <div class="flex items-center">
+              <i class="fas fa-phone mr-2 text-blue-600"></i>
+              <span>Confirmation par téléphone</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

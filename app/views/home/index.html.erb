@@ -1,0 +1,186 @@
+<style>
+.card-hover { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.card-hover:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -4px rgba(0,0,0,0.08); }
+.scroll-smooth { scroll-behavior: smooth; scrollbar-width: none; -ms-overflow-style: none; }
+.scroll-smooth::-webkit-scrollbar { display: none; }
+.fade-in { animation: fadeIn 0.6s ease forwards; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<div class="bg-slate-900">
+    <!-- Hero Section -->
+    <section class="px-4 py-20 mx-auto max-w-7xl">
+        <div class="text-center">
+            <h1 class="mb-6 text-5xl font-bold text-white md:text-6xl fade-in">
+                Boutique Moderne, Parfum Ouds et Encens
+            </h1>
+            <p class="max-w-2xl mx-auto mb-10 text-xl text-slate-300 fade-in">
+                Découvrez notre sélection de produits d'exception
+            </p>
+            <button class="px-10 py-4 font-medium text-slate-900 bg-white rounded-lg hover:bg-slate-100 transition-colors fade-in shadow-lg">
+                Explorer la collection
+            </button>
+        </div>
+    </section>
+
+    <!-- Produits Vedettes -->
+    <section class="px-4 py-12 bg-slate-900">
+        <div class="mx-auto max-w-7xl">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-3xl font-bold text-gray-900">Produits Vedettes</h2>
+                <div class="flex gap-2">
+                    <button id="products-prev" class="p-2 bg-white border border-gray-200 rounded-full hover:bg-gray-50 transition-colors">
+                        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+                    <button id="products-next" class="p-2 bg-white border border-gray-200 rounded-full hover:bg-gray-50 transition-colors">
+                        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="products-carousel" class="flex gap-6 overflow-x-auto scroll-smooth pb-4">
+                <% @featured_products.each do |product| %>
+                <div class="flex-none w-72 bg-white rounded-2xl border border-gray-100 card-hover">
+                    <div class="aspect-square rounded-t-2xl overflow-hidden">
+                        <% if product.images.any? %>
+                            <%= image_tag product.images.first, alt: product.name, class: "w-full h-full object-cover" %>
+                        <% else %>
+                            <div class="w-full h-full bg-gray-100 flex items-center justify-center">
+                                <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                        <% end %>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-start justify-between mb-2">
+                            <h3 class="font-semibold text-gray-900"><%= product.name %></h3>
+                            <span class="px-2 py-1 text-xs text-gray-500 bg-gray-100 rounded-full">
+                                <%= product.category.name %>
+                            </span>
+                        </div>
+                        <% if product.description.present? %>
+                            <p class="mb-4 text-sm text-gray-600"><%= truncate(product.description, length: 80) %></p>
+                        <% end %>
+                        <div class="flex items-center justify-between">
+                            <% if product.price.present? %>
+                                <span class="text-2xl font-bold text-gray-900">€<%= product.price %></span>
+                            <% end %>
+                            <%= link_to "Ajouter", product_path(product), 
+                                class: "px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors" %>
+                        </div>
+                    </div>
+                </div>
+                <% end %>
+            </div>
+        </div>
+    </section>
+
+    <!-- Catégories -->
+    <section class="px-4 py-12 bg-slate-900">
+        <div class="mx-auto max-w-7xl">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-3xl font-bold text-gray-900">Nos Catégories</h2>
+                <div class="flex gap-2">
+                    <button id="categories-prev" class="p-2 bg-gray-50 border border-gray-200 rounded-full hover:bg-gray-100 transition-colors">
+                        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+                    <button id="categories-next" class="p-2 bg-gray-50 border border-gray-200 rounded-full hover:bg-gray-100 transition-colors">
+                        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="categories-carousel" class="flex gap-6 overflow-x-auto scroll-smooth pb-4">
+                <% @categories.each_with_index do |category, index| %>
+                <div class="flex-none w-64 bg-gray-50 rounded-2xl border border-gray-100 card-hover">
+                    <div class="relative">
+                        <% if category.respond_to?(:image) && category.image.present? %>
+                            <%= image_tag category.image, alt: category.name, class: "h-32 w-full object-cover rounded-t-2xl" %>
+                        <% else %>
+                            <div class="h-32 bg-gray-200 rounded-t-2xl flex items-center justify-center">
+                                <span class="text-2xl font-bold text-gray-500"><%= category.name.first.upcase %></span>
+                            </div>
+                        <% end %>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent rounded-t-2xl"></div>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="mb-2 text-lg font-semibold text-gray-900"><%= category.name %></h3>
+                        <% if category.description.present? %>
+                            <p class="mb-4 text-sm text-gray-600"><%= truncate(category.description, length: 60) %></p>
+                        <% else %>
+                            <p class="mb-4 text-sm text-gray-600">Découvrez notre sélection <%= category.name.downcase %>.</p>
+                        <% end %>
+                        <%= link_to "Explorer", category_path(category), 
+                            class: "w-full py-2 text-sm font-medium text-blue-600 bg-white border border-blue-200 rounded-lg hover:bg-blue-50 transition-colors text-center block" %>
+                    </div>
+                </div>
+                <% end %>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="px-4 py-16 bg-slate-900">
+        <div class="mx-auto max-w-4xl text-center">
+            <h2 class="mb-4 text-3xl font-bold text-white">Restez informé</h2>
+            <p class="mb-8 text-lg text-blue-100">Recevez nos dernières nouveautés et offres exclusives</p>
+            <div class="flex max-w-md mx-auto">
+                <input 
+                    type="email" 
+                    placeholder="Votre email" 
+                    class="flex-1 px-4 py-3 text-gray-900 bg-white border-0 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
+                >
+                <button class="px-6 py-3 font-medium text-blue-600 bg-white rounded-r-lg hover:bg-gray-50 transition-colors">
+                    S'abonner
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="px-4 py-16 bg-white">
+        <div class="mx-auto max-w-4xl text-center">
+            <h2 class="mb-4 text-3xl font-bold text-gray-900">Prêt à découvrir ?</h2>
+            <p class="mb-8 text-lg text-gray-600">Explorez notre catalogue complet dès maintenant</p>
+            <div class="flex flex-col gap-4 sm:flex-row sm:justify-center">
+                <button class="px-8 py-3 font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors">
+                    Voir tous les produits
+                </button>
+                <button class="px-8 py-3 font-medium text-blue-600 bg-white border border-blue-200 rounded-lg hover:bg-blue-50 transition-colors">
+                    Nous contacter
+                </button>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+function scrollCarousel(id, direction) {
+    const carousel = document.getElementById(id);
+    const scrollAmount = 300;
+    carousel.scrollLeft += direction === 'next' ? scrollAmount : -scrollAmount;
+}
+
+['products', 'categories'].forEach(type => {
+    document.getElementById(`${type}-prev`).onclick = () => scrollCarousel(`${type}-carousel`, 'prev');
+    document.getElementById(`${type}-next`).onclick = () => scrollCarousel(`${type}-carousel`, 'next');
+});
+
+document.querySelectorAll('.scroll-smooth').forEach(el => {
+    el.onwheel = e => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) {
+            e.preventDefault();
+            el.scrollLeft += e.deltaY;
+        }
+    };
+});
+</script>

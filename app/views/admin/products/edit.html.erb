@@ -1,0 +1,192 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50">
+  <div class="container mx-auto px-6 py-8">
+    <!-- Breadcrumb -->
+    <nav class="mb-6">
+      <ol class="flex items-center space-x-2 text-sm">
+        <li><a href="<%= admin_products_path %>" class="text-indigo-600 hover:text-indigo-800">Produits</a></li>
+        <li class="text-gray-400">/</li>
+        <li><a href="<%= admin_product_path(@product) %>" class="text-indigo-600 hover:text-indigo-800"><%= truncate(@product.name, length: 30) %></a></li>
+        <li class="text-gray-400">/</li>
+        <li class="text-gray-600">Modifier</li>
+      </ol>
+    </nav>
+
+    <!-- Form Container -->
+    <div class="max-w-4xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-500 to-indigo-600 p-8">
+          <h1 class="text-3xl font-bold text-white mb-2">Modifier le produit</h1>
+          <p class="text-blue-100">Mettez à jour "<%= @product.name %>"</p>
+        </div>
+
+        <!-- Form -->
+        <div class="p-8">
+          <%= form_with(model: [:admin, @product], local: true, multipart: true, class: "space-y-8") do |form| %>
+            <% if @product.errors.any? %>
+              <div class="bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg">
+                <div class="flex">
+                  <svg class="w-5 h-5 text-red-400 mr-2 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                  </svg>
+                  <div>
+                    <h3 class="text-sm font-medium text-red-800">Erreurs détectées :</h3>
+                    <ul class="mt-2 text-sm text-red-700 list-disc list-inside">
+                      <% @product.errors.full_messages.each do |message| %>
+                        <li><%= message %></li>
+                      <% end %>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+
+            <!-- Current Images -->
+            <% if @product.images.attached? %>
+              <div class="bg-blue-50 rounded-xl p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Images actuelles</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  <% @product.images.each do |image| %>
+                    <div class="relative group">
+                      <%= image_tag image, class: "w-full h-24 object-cover rounded-lg" %>
+                      <div class="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
+                        <p class="text-white text-xs">Image existante</p>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+                <p class="text-sm text-blue-600 mt-2">
+                  <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  Ajouter de nouvelles images ne supprimera pas les images existantes
+                </p>
+              </div>
+            <% end %>
+
+            <!-- Basic Information -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div>
+                <%= form.label :name, "Nom du produit *", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+                <%= form.text_field :name, class: "w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" %>
+              </div>
+
+              <div>
+                <%= form.label :category_id, "Catégorie", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+                <%= form.collection_select :category_id, @categories, :id, :name, 
+                                         { include_blank: "Sélectionner une catégorie" },
+                                         { class: "w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" } %>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div>
+                <%= form.label :price, "Prix (€) *", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+                <%= form.number_field :price, step: 0.01, class: "w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" %>
+              </div>
+
+              <div>
+                <%= form.label :stock_quantity, "Stock", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+                <%= form.number_field :stock_quantity, class: "w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" %>
+              </div>
+
+              <div>
+                <%= form.label :sku, "SKU", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+                <%= form.text_field :sku, class: "w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" %>
+              </div>
+            </div>
+
+            <div>
+              <%= form.label :description, "Description", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+              <%= form.text_area :description, rows: 5, class: "w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 resize-none" %>
+            </div>
+
+            <!-- Add New Images -->
+            <div>
+              <%= form.label :images, "Ajouter de nouvelles images", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+              <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 hover:border-blue-400 transition-colors">
+                <%= form.file_field :images, multiple: true, accept: "image/*", class: "hidden", id: "product_images_edit" %>
+                <label for="product_images_edit" class="cursor-pointer block text-center">
+                  <svg class="w-12 h-12 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 48 48">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02"></path>
+                  </svg>
+                  <p class="text-gray-600 mb-2">Cliquez pour ajouter de nouvelles images</p>
+                  <p class="text-sm text-gray-400">PNG, JPG jusqu'à 10MB (plusieurs images possibles)</p>
+                </label>
+              </div>
+            </div>
+
+            <!-- SEO Section -->
+            <div class="bg-gray-50 rounded-xl p-6">
+              <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                Optimisation SEO
+              </h3>
+              <div class="grid grid-cols-1 gap-4">
+                <div>
+                  <%= form.label :meta_title, "Titre SEO", class: "block text-sm font-medium text-gray-700 mb-2" %>
+                  <%= form.text_field :meta_title, class: "w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200" %>
+                </div>
+                <div>
+                  <%= form.label :meta_description, "Description SEO", class: "block text-sm font-medium text-gray-700 mb-2" %>
+                  <%= form.text_area :meta_description, rows: 3, class: "w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 resize-none" %>
+                </div>
+              </div>
+            </div>
+
+            <!-- Options -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div class="flex items-center">
+                <%= form.check_box :active, class: "h-5 w-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500 border-gray-300" %>
+                <%= form.label :active, "Produit actif", class: "ml-3 text-sm font-medium text-gray-700" %>
+              </div>
+              <div class="flex items-center">
+                <%= form.check_box :featured, class: "h-5 w-5 text-yellow-600 rounded focus:ring-2 focus:ring-yellow-500 border-gray-300" %>
+                <%= form.label :featured, "Produit vedette", class: "ml-3 text-sm font-medium text-gray-700" %>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-end space-x-4 pt-6 border-t border-gray-200">
+              <a href="<%= admin_product_path(@product) %>" 
+                 class="px-6 py-3 border border-gray-300 text-gray-700 font-medium rounded-xl hover:bg-gray-50 transition-colors">
+                Annuler
+              </a>
+              <%= form.submit "Mettre à jour", class: "px-8 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold rounded-xl hover:from-blue-600 hover:to-indigo-700 transform hover:scale-105 transition-all duration-200 shadow-lg" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="bg-white rounded-2xl shadow-xl mt-8 overflow-hidden border border-red-200">
+        <div class="bg-red-50 p-6 border-b border-red-200">
+          <h3 class="text-lg font-semibold text-red-800 flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+            </svg>
+            Zone dangereuse
+          </h3>
+          <p class="text-red-600 text-sm mt-1">Actions irréversibles</p>
+        </div>
+        <div class="p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-sm font-medium text-gray-900">Supprimer ce produit</h4>
+              <p class="text-sm text-gray-500 mt-1">
+                Supprimez définitivement ce produit. Cette action est irréversible.
+              </p>
+            </div>
+            <%= link_to admin_product_path(@product), method: :delete, 
+                        confirm: 'Êtes-vous absolument sûr de vouloir supprimer ce produit ? Cette action est irréversible.',
+                        class: "px-4 py-2 bg-red-600 text-white font-medium rounded-lg hover:bg-red-700 transition-colors" do %>
+              Supprimer
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

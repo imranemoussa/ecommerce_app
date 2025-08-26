@@ -1,0 +1,163 @@
+<style>
+    .card-hover {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .search-focus:focus {
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+</style>
+
+<div class="min-h-screen bg-slate-50 bg-slate-900 ">
+    <!-- Header avec barre de recherche -->
+    <div class="border-b border-slate-800">
+        <div class="px-4 py-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div>
+                    <h1 class="text-3xl lg:text-4xl font-bold text-white">
+                        <%= @current_category ? @current_category.name : "Nos Produits" %>
+                    </h1>
+                </div>
+
+                <!-- Barre de recherche -->
+                <div class="relative flex w-full lg:w-auto lg:min-w-96">
+                    <%= form_with url: products_path, method: :get, local: true, class: "group relative w-full" do |f| %>
+                    <div class="absolute -inset-1 bg-gradient-to-r from-cyan-600 to-blue-600 rounded-2xl blur opacity-25 group-hover:opacity-75 transition duration-1000 group-hover:duration-200"></div>
+                    <div class="relative flex w-full">
+                        <div class="relative flex-1">
+                            <%= f.text_field :search,
+                         placeholder: "Rechercher un produit...",
+                         value: params[:search],
+                         class: "w-full bg-slate-800/80 backdrop-blur-sm text-white placeholder-slate-400 px-6 py-4 pl-12 rounded-l-2xl border border-slate-600/50 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all",
+                         id: "search-input" %>
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </div>
+                        </div>
+                        <button type="submit" class="px-6 py-4 bg-gradient-to-r from-cyan-600 to-blue-600 text-white rounded-r-2xl hover:from-cyan-500 hover:to-blue-500 transition-all duration-300 transform hover:scale-105 active:scale-95 font-medium">
+                            Rechercher
+                        </button>
+                    </div>
+
+                    <!-- Conserver les autres filtres -->
+                    <%= f.hidden_field :category_id, value: params[:category_id] if params[:category_id].present? %>
+                    <%= f.hidden_field :min_price, value: params[:min_price] if params[:min_price].present? %>
+                    <%= f.hidden_field :max_price, value: params[:max_price] if params[:max_price].present? %>
+                    <%= f.hidden_field :sort, value: params[:sort] if params[:sort].present? %>
+                    <% end %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="px-4 py-8">
+        <!-- Filtres actifs (maintenant en haut) -->
+        
+        <!-- Barre de tri -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
+            <div class="flex items-center space-x-4">
+                <label class="text-sm font-medium text-white">Trier par :</label>
+                <%= form_with url: products_path, method: :get, local: true, class: "inline-block" do |f| %>
+                <%= f.select :sort, 
+                        options_for_select([
+                            ['Par défaut', ''],
+                            ['Prix croissant', 'price_asc'],
+                            ['Prix décroissant', 'price_desc'],
+                            ['Nom A-Z', 'name'],
+                            ['Plus récent', 'newest']
+                        ], params[:sort]),
+                        {},
+                        { 
+                            class: "px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500",
+                            onchange: "this.form.submit();"
+                        } %>
+                <!-- Conserver les autres filtres -->
+                <%= f.hidden_field :category_id, value: params[:category_id] if params[:category_id].present? %>
+                <%= f.hidden_field :search, value: params[:search] if params[:search].present? %>
+                <%= f.hidden_field :min_price, value: params[:min_price] if params[:min_price].present? %>
+                <%= f.hidden_field :max_price, value: params[:max_price] if params[:max_price].present? %>
+                <% end %>
+            </div>
+        </div>
+
+        <!-- Grille de produits pleine largeur -->
+        <% if @products.any? %>
+        <div class="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 3xl:grid-cols-8 gap-4 sm:gap-6 mb-8">
+            <% @products.each do |product| %>
+            <div class="bg-white rounded-2xl border border-slate-200 card-hover overflow-hidden">
+                <div class="aspect-square w-full overflow-hidden">
+                    <% if product.respond_to?(:images) && product.images.attached? %>
+                    <%= image_tag product.images.first, 
+                                            alt: product.name,
+                                            class: "h-full w-full object-cover" %>
+                    <% else %>
+                    <div class="h-full w-full bg-slate-100 flex items-center justify-center">
+                        <div class="text-center">
+                            <svg class="w-12 h-12 text-slate-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            <p class="text-slate-400 text-sm">Aucune image</p>
+                        </div>
+                    </div>
+                    <% end %>
+                </div>
+
+                <div class="p-5">
+                    <div class="mb-2">
+                        <span class="text-xs text-slate-500 font-medium"><%= product.category.name %></span>
+                    </div>
+
+                    <h3 class="text-lg font-semibold text-slate-900 mb-3 line-clamp-2">
+                        <%= link_to product.name, product_path(product), class: "hover:text-blue-600 transition-colors" %>
+                    </h3>
+
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xl font-bold text-slate-900">
+                            <%= product.respond_to?(:formatted_price) ? product.formatted_price : "#{product.price} FCFA" %>
+                        </span>
+                        <div class="flex items-center">
+                            <% if product.respond_to?(:in_stock?) && product.in_stock? %>
+                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                                En stock
+                            </span>
+                            <% elsif product.respond_to?(:in_stock?) %>
+                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                Épuisé
+                            </span>
+                            <% end %>
+                        </div>
+                    </div>
+
+                    <div>
+                        <%= link_to "Voir le produit", product_path(product), 
+                                            class: "w-full bg-slate-900 text-white py-3 px-4 rounded-lg hover:bg-slate-800 transition-colors text-center block font-medium" %>
+                    </div>
+                </div>
+            </div>
+            <% end %>
+        </div>
+        <% else %>
+        <!-- État vide -->
+        <div class="text-center py-16">
+            <svg class="mx-auto h-16 w-16 text-slate-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+            <h3 class="text-xl font-semibold text-slate-900 mb-2">Aucun produit trouvé</h3>
+            <p class="text-slate-600 mb-6">
+                Aucun produit ne correspond à vos critères de recherche.
+            </p>
+            <%= link_to "Voir tous les produits", products_path, 
+                            class: "inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors" %>
+        </div>
+        <% end %>
+    </div>
+</div>
+</div>
+</div>

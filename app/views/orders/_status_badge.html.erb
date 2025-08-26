@@ -1,0 +1,32 @@
+<% case status %>
+<% when 'pending' %>
+  <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800">
+    <i class="fas fa-clock mr-2"></i>
+    En attente
+  </span>
+<% when 'confirmed' %>
+  <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+    <i class="fas fa-check mr-2"></i>
+    Confirmée
+  </span>
+<% when 'processing' %>
+  <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-orange-100 text-orange-800">
+    <i class="fas fa-cog mr-2"></i>
+    En préparation
+  </span>
+<% when 'shipped' %>
+  <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800">
+    <i class="fas fa-truck mr-2"></i>
+    Expédiée
+  </span>
+<% when 'delivered' %>
+  <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+    <i class="fas fa-check-circle mr-2"></i>
+    Livrée
+  </span>
+<% when 'cancelled' %>
+  <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+    <i class="fas fa-times mr-2"></i>
+    Annulée
+  </span>
+<% end %>

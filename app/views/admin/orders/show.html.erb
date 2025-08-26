@@ -1,0 +1,116 @@
+<div class="min-h-screen bg-gray-100">
+  <!-- Header -->
+  <div class="bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-bold text-gray-900">Commande #<%= @order.order_number %></h1>
+        <%= link_to 'Retour', admin_orders_path, class: "text-indigo-600 hover:text-indigo-900" %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="bg-white rounded-lg shadow p-6">
+      <!-- Order Details -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Left Column -->
+        <div>
+          <h2 class="text-lg font-medium text-gray-900 mb-4">Détails de la Commande</h2>
+          <dl class="space-y-4">
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Numéro de commande</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= @order.order_number %></dd>
+            </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Date</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= @order.created_at.strftime('%d/%m/%Y %H:%M') %></dd>
+            </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Statut</dt>
+              <dd class="mt-1 text-sm text-gray-900">
+                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                            <%= @order.status == 'pending' ? 'bg-yellow-100 text-yellow-800' : 
+                                @order.status == 'completed' ? 'bg-green-100 text-green-800' : 
+                                'bg-red-100 text-red-800' %>">
+                  <%= @order.status.humanize %>
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Total</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= number_to_currency(@order.total) %></dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Right Column -->
+        <div>
+          <h2 class="text-lg font-medium text-gray-900 mb-4">Informations Client</h2>
+          <dl class="space-y-4">
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Nom</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= @order.user&.name || @order.customer_name %></dd>
+            </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Email</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= @order.user&.email || @order.customer_email %></dd>
+            </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Telephone</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= @order.phone %></dd>
+            </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Lacalité</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= @order.delivery_address %></dd>
+            </div>
+            
+          </dl>
+        </div>
+      </div>
+
+      <!-- Update Status -->
+      <div class="mt-8">
+        <h2 class="text-lg font-medium text-gray-900 mb-4">Mettre à jour le statut</h2>
+        <%= form_with url: update_status_admin_order_path(@order), method: :patch, class: "flex gap-4" do %>
+          <div class="flex-1">
+            <select name="status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+              <% @order.class.statuses.keys.each do |status| %>
+                <option value="<%= status %>" <%= 'selected' if @order.status == status %>>
+                  <%= status.humanize %>
+                </option>
+              <% end %>
+            </select>
+          </div>
+          <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+            Mettre à jour
+          </button>
+        <% end %>
+      </div>
+
+      <!-- Order Items (Assuming Order has items) -->
+      <% if @order.order_items.present? %>
+        <div class="mt-8">
+          <h2 class="text-lg font-medium text-gray-900 mb-4">Articles de la Commande</h2>
+          <div class="flow-root">
+            <ul role="list" class="-my-6 divide-y divide-gray-200">
+              <% @order.order_items.each do |item| %>
+                <li class="flex py-6">
+                  <div class="ml-4 flex flex-1 flex-col">
+                    <div>
+                      <div class="flex justify-between text-base font-medium text-gray-900">
+                        <h3><%= item.product.name %></h3>
+                        <p class="ml-4"><%= number_to_currency(item.price) %></p>
+                      </div>
+                      <p class="mt-1 text-sm text-gray-500">Quantité: <%= item.quantity %></p>
+                    </div>
+                  </div>
+                </li>
+              <% end %>
+            </ul>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,130 @@
+<div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+  <%= form_with url: add_item_cart_path, method: :post, local: true, class: "space-y-4" do |f| %>
+    <%= f.hidden_field :product_id, value: product.id %>
+    
+    <!-- Sélecteur de quantité -->
+    <div class="flex items-center justify-between">
+      <label for="quantity" class="text-sm font-medium text-gray-700">Quantité</label>
+      <div class="flex items-center bg-gray-100 rounded-full p-1">
+        <button type="button" onclick="decreaseCartQuantity(this)" 
+                class="w-10 h-10 rounded-full bg-white shadow-sm hover:bg-gray-50 flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
+          </svg>
+        </button>
+        <%= f.number_field :quantity, value: 1, min: 1, max: product.stock_quantity,
+            class: "w-20 text-center bg-transparent font-semibold text-gray-900 border-none focus:ring-0", 
+            id: "quantity_#{product.id}" %>
+        <button type="button" onclick="increaseCartQuantity(this, <%= product.stock_quantity %>)" 
+                class="w-10 h-10 rounded-full bg-white shadow-sm hover:bg-gray-50 flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Informations stock -->
+    <div class="flex items-center justify-between text-sm">
+      <span class="text-gray-600">Stock disponible</span>
+      <span class="font-semibold <%= product.stock_quantity > 10 ? 'text-green-600' : product.stock_quantity > 0 ? 'text-orange-600' : 'text-red-600' %>">
+        <% if product.stock_quantity > 10 %>
+          <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+          </svg>
+          En stock (<%= product.stock_quantity %>)
+        <% elsif product.stock_quantity > 0 %>
+          <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+          </svg>
+          Stock limité (<%= product.stock_quantity %>)
+        <% else %>
+          <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+          Rupture de stock
+        <% end %>
+      </span>
+    </div>
+
+    <!-- Prix total dynamique -->
+    <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-4">
+      <div class="flex justify-between items-center">
+        <span class="text-gray-700 font-medium">Prix total</span>
+        <span id="total_price_<%= product.id %>" class="text-2xl font-bold text-blue-600">
+          <%= number_to_currency(product.price, unit: '€', separator: ',', delimiter: ' ') %>
+        </span>
+      </div>
+    </div>
+
+    <!-- Bouton d'ajout au panier -->
+    <% if product.active? && product.stock_quantity > 0 %>
+      <button type="submit" 
+              class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center justify-center space-x-2 group">
+        <svg class="w-5 h-5 group-hover:animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9m-9 0V19a2 2 0 002 2h7a2 2 0 002-2v-1.5M16 5.5V7a2 2 0 002 2h3"></path>
+        </svg>
+        <span>Ajouter au panier</span>
+      </button>
+    <% else %>
+      <button disabled 
+              class="w-full bg-gray-300 text-gray-500 font-bold py-4 px-6 rounded-xl cursor-not-allowed flex items-center justify-center space-x-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+        <span>Produit indisponible</span>
+      </button>
+    <% end %>
+
+    <!-- Actions supplémentaires -->
+    <div class="flex space-x-4 pt-2">
+      <button type="button" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 px-4 rounded-xl transition-colors flex items-center justify-center space-x-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+        </svg>
+        <span>Favoris</span>
+      </button>
+      <button type="button" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 px-4 rounded-xl transition-colors flex items-center justify-center space-x-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"></path>
+        </svg>
+        <span>Partager</span>
+      </button>
+    </div>
+  <% end %>
+</div>
+
+<script>
+function increaseCartQuantity(button, maxStock) {
+  const input = button.parentElement.querySelector('input[type="number"]');
+  const currentValue = parseInt(input.value);
+  if (currentValue < maxStock) {
+    input.value = currentValue + 1;
+    updateTotalPrice(input);
+  }
+}
+
+function decreaseCartQuantity(button) {
+  const input = button.parentElement.querySelector('input[type="number"]');
+  const currentValue = parseInt(input.value);
+  if (currentValue > 1) {
+    input.value = currentValue - 1;
+    updateTotalPrice(input);
+  }
+}
+
+function updateTotalPrice(input) {
+  const productId = input.id.split('_')[1];
+  const quantity = parseInt(input.value);
+  const basePrice = parseFloat('<%= product.price %>');
+  const totalPrice = quantity * basePrice;
+  
+  const totalPriceElement = document.getElementById('total_price_' + productId);
+  if (totalPriceElement) {
+    totalPriceElement.textContent = new Intl.NumberFormat('fr-FR', {
+      style: 'currency',
+      currency: 'EUR'
+    }).format(totalPrice);
+  }
+}
+</script>

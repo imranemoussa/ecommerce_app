@@ -1,0 +1,212 @@
+<style>
+.image-hover { transition: transform 0.3s ease; }
+.image-hover:hover { transform: scale(1.05); }
+.card-hover { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+.thumbnail-active { ring-width: 2px; --tw-ring-color: rgb(59 130 246); }
+</style>
+
+<% content_for :title, @product.name %>
+
+<div class="min-h-screen bg-slate-900">
+    <!-- Breadcrumb -->
+    <div class="bg-slate-800 border-b border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <nav class="flex items-center space-x-2 text-sm text-slate-300">
+                <%= link_to "Accueil", root_path, class: "hover:text-white transition-colors" %>
+                <span>/</span>
+                <%= link_to "Produits", products_path, class: "hover:text-white transition-colors" %>
+                <span>/</span>
+                <%= link_to @product.category.name, products_path(category_id: @product.category_id), class: "hover:text-white transition-colors" %>
+                <span>/</span>
+                <span class="text-white font-medium"><%= truncate(@product.name, length: 30) %></span>
+            </nav>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+
+            <!-- Galerie d'images -->
+            <div class="space-y-4">
+                <div class="aspect-square w-full overflow-hidden rounded-2xl bg-white">
+                    <% if @product.images.attached? %>
+                    <img id="main-image" src="<%= url_for(@product.images.first) %>" alt="<%= @product.name %>" class="h-full w-full object-cover">
+                    <% else %>
+                    <div class="h-full w-full bg-slate-100 flex items-center justify-center">
+                        <svg class="h-24 w-24 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <% end %>
+                </div>
+
+                <!-- Miniatures -->
+                <% if @product.images.count > 1 %>
+                <div class="flex space-x-3 overflow-x-auto">
+                    <% @product.images.each_with_index do |image, index| %>
+                    <button class="thumbnail-btn flex-shrink-0 <%= 'thumbnail-active' if index == 0 %> rounded-xl overflow-hidden border-2 border-transparent hover:border-blue-400 transition-colors" data-image-url="<%= url_for(image) %>">
+                        <%= image_tag image, 
+            alt: @product.name,
+            class: "h-20 w-20 object-cover cursor-pointer" %>
+                    </button>
+                    <% end %>
+                </div>
+                <% end %>
+            </div>
+
+            <!-- Informations produit -->
+            <div class="space-y-8">
+                <div>
+                    <h1 class="text-4xl font-bold text-white mb-4"><%= @product.name %></h1>
+
+                    <div class="flex items-center gap-4 mb-6">
+                        <%= link_to @product.category.name, 
+                products_path(category_id: @product.category_id), 
+                class: "inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors" %>
+
+                        <% if @product.sku.present? %>
+                        <span class="text-sm text-slate-400">SKU: <%= @product.sku %></span>
+                        <% end %>
+                    </div>
+                </div>
+
+                <!-- Prix -->
+                <div class="border-b border-slate-700 pb-6">
+                    <p class="text-4xl font-bold text-white"><%= @product.formatted_price %></p>
+                </div>
+
+                <!-- Description -->
+                <% if @product.description.present? %>
+                <div>
+                    <h3 class="text-xl font-semibold text-white mb-4">Description</h3>
+                    <div class="prose prose-slate prose-invert max-w-none text-slate-300 leading-relaxed">
+                        <%= simple_format(@product.description) %>
+                    </div>
+                </div>
+                <% end %>
+
+                <!-- Stock et actions -->
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <% if @product.in_stock? %>
+                        <div class="flex items-center text-emerald-400">
+                            <svg class="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                            </svg>
+                            <span class="font-semibold">En stock (<%= @product.stock_quantity %> disponible<%= 's' if @product.stock_quantity > 1 %>)</span>
+                        </div>
+                        <% else %>
+                        <div class="flex items-center text-red-400">
+                            <svg class="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                            </svg>
+                            <span class="font-semibold">Rupture de stock</span>
+                        </div>
+                        <% end %>
+                    </div>
+
+                    <!-- Boutons d'action -->
+                    <div class="flex gap-4">
+                        <%= render 'shared/add_to_cart_form', product: @product %>
+                    </div>
+                </div>
+
+                <!-- Informations supplémentaires -->
+                <div class="border-t border-slate-700 pt-8">
+                    <div class="bg-slate-800 rounded-xl p-6 space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-300">Catégorie:</span>
+                            <span class="font-semibold text-white"><%= @product.category.name %></span>
+                        </div>
+                        <% if @product.sku.present? %>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-300">Référence:</span>
+                            <span class="font-semibold text-white"><%= @product.sku %></span>
+                        </div>
+                        <% end %>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-300">Stock:</span>
+                            <span class="font-semibold text-white">
+                                <%= @product.stock_quantity %>
+                                <%= 'unité' if @product.stock_quantity <= 1 %>
+                                <%= 'unités' if @product.stock_quantity > 1 %>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Produits similaires -->
+        <% if @related_products.any? %>
+        <div class="mt-20">
+            <h2 class="text-3xl font-bold text-white mb-10">Produits similaires</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <% @related_products.each do |product| %>
+                <div class="bg-white rounded-2xl border border-slate-200 card-hover overflow-hidden">
+                    <%= link_to product_path(product), class: "block" do %>
+                    <div class="aspect-square w-full overflow-hidden">
+                        <% if product.respond_to?(:main_image) && product.main_image.present? %>
+                        <%= image_tag product.main_image.variant(resize_to_limit: [300, 300]), 
+                        alt: product.name,
+                        class: "h-full w-full object-cover image-hover" %>
+                        <% elsif product.images.attached? %>
+                        <%= image_tag product.images.first, 
+                        alt: product.name,
+                        class: "h-full w-full object-cover image-hover" %>
+                        <% else %>
+                        <div class="h-full w-full bg-slate-100 flex items-center justify-center">
+                            <svg class="h-12 w-12 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <% end %>
+                    </div>
+
+                    <div class="p-5">
+                        <h3 class="font-semibold text-slate-900 mb-1 line-clamp-2"><%= product.name %></h3>
+                        <p class="text-sm text-slate-500 mb-3"><%= product.category.name %></p>
+                        <div class="flex items-center justify-between">
+                            <p class="text-lg font-bold text-slate-900">
+                                <%= product.respond_to?(:formatted_price) ? product.formatted_price : "#{product.price} FCFA" %>
+                            </p>
+                            <% if product.respond_to?(:in_stock?) && product.in_stock? %>
+                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                                En stock
+                            </span>
+                            <% elsif product.respond_to?(:in_stock?) %>
+                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                Rupture
+                            </span>
+                            <% end %>
+                        </div>
+                    </div>
+                    <% end %>
+                </div>
+                <% end %>
+            </div>
+        </div>
+        <% end %>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const mainImage = document.getElementById('main-image');
+    const thumbnails = document.querySelectorAll('.thumbnail-btn');
+
+    thumbnails.forEach(function(thumbnail) {
+        thumbnail.addEventListener('click', function() {
+            const newImageUrl = this.getAttribute('data-image-url');
+            if (mainImage && newImageUrl) {
+                mainImage.src = newImageUrl;
+            }
+
+            thumbnails.forEach(btn => btn.classList.remove('thumbnail-active'));
+            this.classList.add('thumbnail-active');
+        });
+    });
+});
+</script>

@@ -1,0 +1,125 @@
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow duration-200">
+  <!-- Order Header -->
+  <div class="p-6 border-b border-gray-100">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
+      <div class="flex items-center space-x-4">
+        <div class="flex-shrink-0">
+          <% case order.status %>
+          <% when 'pending' %>
+            <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+              <i class="fas fa-clock text-yellow-600 text-xl"></i>
+            </div>
+          <% when 'confirmed' %>
+            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+              <i class="fas fa-check text-blue-600 text-xl"></i>
+            </div>
+          <% when 'processing' %>
+            <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
+              <i class="fas fa-cog text-orange-600 text-xl animate-spin"></i>
+            </div>
+          <% when 'shipped' %>
+            <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center">
+              <i class="fas fa-truck text-indigo-600 text-xl"></i>
+            </div>
+          <% when 'delivered' %>
+            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+              <i class="fas fa-check-circle text-green-600 text-xl"></i>
+            </div>
+          <% when 'cancelled' %>
+            <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+              <i class="fas fa-times text-red-600 text-xl"></i>
+            </div>
+          <% end %>
+        </div>
+        
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900">
+            Commande #<%= order.order_number %>
+          </h3>
+          <div class="flex items-center space-x-4 mt-1 text-sm text-gray-600">
+            <span><%= l(order.created_at, format: :short) %></span>
+            <span>•</span>
+            <span><%= pluralize(order.total_items, 'article') %></span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-3 sm:space-y-0 sm:space-x-4">
+        <!-- Status Badge -->
+        <%= render 'shared/status_badge', status: order.status %>
+        
+        <!-- Total Price -->
+        <div class="text-right">
+          <p class="text-2xl font-bold text-gray-900"><%= order.formatted_total %></p>
+          <p class="text-sm text-gray-600">Total</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Items Preview -->
+  <div class="p-6">
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-6">
+      <% order.order_items.limit(6).each do |item| %>
+        <div class="group">
+          <div class="aspect-square bg-gray-100 rounded-lg overflow-hidden">
+            <% if item.product.main_image.present? %>
+              <%= image_tag item.product.main_image.variant(resize_to_fill: [120, 120]), 
+                  class: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-200",
+                  alt: item.product.name %>
+            <% else %>
+              <div class="w-full h-full flex items-center justify-center">
+                <i class="fas fa-image text-gray-400 text-2xl"></i>
+              </div>
+            <% end %>
+          </div>
+          <div class="mt-2">
+            <p class="text-xs font-medium text-gray-900 truncate"><%= item.product.name %></p>
+            <p class="text-xs text-gray-600">Qté: <%= item.quantity %></p>
+          </div>
+        </div>
+      <% end %>
+      
+      <% if order.order_items.count > 6 %>
+        <div class="aspect-square bg-gray-50 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center">
+          <div class="text-center">
+            <i class="fas fa-plus text-gray-400 text-xl mb-1"></i>
+            <p class="text-xs text-gray-600">+<%= order.order_items.count - 6 %> autres</p>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Order Actions -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-3 sm:space-y-0">
+      <div class="flex items-center space-x-4">
+        <%= link_to order_path(order), class: "inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors duration-200" do %>
+          <i class="fas fa-eye mr-2"></i>
+          Voir les détails
+        <% end %>
+        
+        <% if order.can_be_cancelled? %>
+          <%= link_to cancel_order_path(order), method: :patch, 
+              class: "inline-flex items-center px-4 py-2 border border-red-300 text-sm font-medium rounded-lg text-red-700 bg-white hover:bg-red-50 transition-colors duration-200",
+              confirm: "Êtes-vous sûr de vouloir annuler cette commande ?" do %>
+            <i class="fas fa-times mr-2"></i>
+            Annuler
+          <% end %>
+        <% end %>
+      </div>
+      
+      <div class="text-sm text-gray-600">
+        <% if order.status == 'delivered' && order.delivered_at %>
+          <i class="fas fa-truck mr-1"></i>
+          Livrée le <%= l(order.delivered_at, format: :short) %>
+        <% elsif order.status == 'shipped' %>
+          <i class="fas fa-shipping-fast mr-1 text-blue-600"></i>
+          En cours de livraison
+        <% else %>
+          <i class="fas fa-info-circle mr-1"></i>
+          Dernière mise à jour: <%= l(order.updated_at, format: :short) %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
